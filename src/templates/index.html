@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asteroid Impact Simulator - Earth Defense System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-meteor"></i>
+                <h1>Asteroid Impact Simulator</h1>
+            </div>
+            <nav class="nav">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#simulator" class="nav-link" data-section="simulator">
+                    <i class="fas fa-rocket"></i> Simulator
+                </a>
+                <a href="#deflection" class="nav-link" data-section="deflection">
+                    <i class="fas fa-shield-alt"></i> Deflection
+                </a>
+                <a href="#data" class="nav-link" data-section="data">
+                    <i class="fas fa-database"></i> Live Data
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Mission Control Dashboard</h2>
+                    <p>Real-time monitoring of Near-Earth Objects and seismic activity</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-meteor"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="asteroid-count">-</h3>
+                            <p>Tracked Asteroids</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="hazardous-count">-</h3>
+                            <p>Potentially Hazardous</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="earthquake-count">-</h3>
+                            <p>Recent Earthquakes</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="avg-magnitude">-</h3>
+                            <p>Avg. Magnitude</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-scatter"></i> Asteroid Size vs Velocity</h3>
+                        <canvas id="asteroidChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-map-marked-alt"></i> Recent Earthquake Locations</h3>
+                        <canvas id="earthquakeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Asteroids Table -->
+                <div class="data-table-card">
+                    <h3><i class="fas fa-list"></i> Recent Near-Earth Asteroids</h3>
+                    <div class="table-container">
+                        <table id="asteroids-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Date</th>
+                                    <th>Diameter (km)</th>
+                                    <th>Velocity (km/s)</th>
+                                    <th>Miss Distance (km)</th>
+                                    <th>Hazardous</th>
+                                </tr>
+                            </thead>
+                            <tbody id="asteroids-tbody">
+                                <tr><td colspan="6" class="loading">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulator Section -->
+        <section id="simulator" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-rocket"></i> Impact Simulator</h2>
+                    <p>Model asteroid impact scenarios and predict consequences</p>
+                </div>
+
+                <div class="simulator-grid">
+                    <!-- Input Panel -->
+                    <div class="simulator-panel">
+                        <h3><i class="fas fa-sliders-h"></i> Asteroid Parameters</h3>
+                        
+                        <div class="input-group">
+                            <label for="diameter">Diameter (meters)</label>
+                            <input type="range" id="diameter" min="10" max="10000" value="100" step="10">
+                            <span class="input-value" id="diameter-value">100 m</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="velocity">Velocity (m/s)</label>
+                            <input type="range" id="velocity" min="5000" max="70000" value="20000" step="1000">
+                            <span class="input-value" id="velocity-value">20,000 m/s</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="density">Density (kg/m³)</label>
+                            <input type="range" id="density" min="1000" max="8000" value="3000" step="100">
+                            <span class="input-value" id="density-value">3,000 kg/m³</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="angle">Impact Angle (degrees)</label>
+                            <input type="range" id="angle" min="15" max="90" value="45" step="5">
+                            <span class="input-value" id="angle-value">45°</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="population">Population Density (per km²)</label>
+                            <input type="range" id="population" min="0" max="10000" value="100" step="100">
+                            <span class="input-value" id="population-value">100</span>
+                        </div>
+
+                        <h3 style="margin-top: 30px;"><i class="fas fa-map-marker-alt"></i> Impact Location</h3>
+                        
+                        <div class="input-group">
+                            <label for="latitude">Latitude</label>
+                            <input type="number" id="latitude" min="-90" max="90" value="0" step="0.1">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="longitude">Longitude</label>
+                            <input type="number" id="longitude" min="-180" max="180" value="0" step="0.1">
+                        </div>
+
+                        <button class="btn btn-primary btn-large" onclick="runSimulation()">
+                            <i class="fas fa-play"></i> Run Simulation
+                        </button>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div class="simulator-panel">
+                        <h3><i class="fas fa-chart-bar"></i> Impact Results</h3>
+                        <div id="simulation-results" class="results-container">
+                            <div class="empty-state">
+                                <i class="fas fa-rocket"></i>
+                                <p>Configure parameters and run simulation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Visualization -->
+                <div class="visualization-card">
+                    <h3><i class="fas fa-cube"></i> 3D Impact Visualization</h3>
+                    <div id="three-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deflection Section -->
+        <section id="deflection" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-shield-alt"></i> Deflection Strategies</h2>
+                    <p>Evaluate mitigation strategies to protect Earth</p>
+                </div>
+
+                <div class="deflection-grid">
+                    <!-- Strategy Selection -->
+                    <div class="deflection-panel">
+                        <h3><i class="fas fa-cogs"></i> Mission Parameters</h3>
+                        
+                        <div class="input-group">
+                            <label for="def-diameter">Asteroid Diameter (meters)</label>
+                            <input type="range" id="def-diameter" min="10" max="5000" value="200" step="10">
+                            <span class="input-value" id="def-diameter-value">200 m</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="def-density">Density (kg/m³)</label>
+                            <input type="range" id="def-density" min="1000" max="8000" value="3000" step="100">
+                            <span class="input-value" id="def-density-value">3,000 kg/m³</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="def-distance">Required Deflection (km)</label>
+                            <input type="range" id="def-distance" min="1000" max="50000" value="10000" step="1000">
+                            <span class="input-value" id="def-distance-value">10,000 km</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="def-time">Time Available (years)</label>
+                            <input type="range" id="def-time" min="1" max="20" value="5" step="1">
+                            <span class="input-value" id="def-time-value">5 years</span>
+                        </div>
+
+                        <h3 style="margin-top: 30px;"><i class="fas fa-rocket"></i> Strategy Selection</h3>
+                        
+                        <div class="strategy-cards">
+                            <div class="strategy-card" data-strategy="kinetic_impactor">
+                                <i class="fas fa-rocket"></i>
+                                <h4>Kinetic Impactor</h4>
+                                <p>High-speed collision</p>
+                            </div>
+                            <div class="strategy-card" data-strategy="gravity_tractor">
+                                <i class="fas fa-satellite"></i>
+                                <h4>Gravity Tractor</h4>
+                                <p>Gravitational pull</p>
+                            </div>
+                            <div class="strategy-card" data-strategy="nuclear_device">
+                                <i class="fas fa-radiation"></i>
+                                <h4>Nuclear Device</h4>
+                                <p>Nuclear explosion</p>
+                            </div>
+                            <div class="strategy-card" data-strategy="laser_ablation">
+                                <i class="fas fa-laser"></i>
+                                <h4>Laser Ablation</h4>
+                                <p>Surface vaporization</p>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success btn-large" onclick="evaluateDeflection()">
+                            <i class="fas fa-calculator"></i> Evaluate Strategy
+                        </button>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div class="deflection-panel">
+                        <h3><i class="fas fa-clipboard-check"></i> Mission Assessment</h3>
+                        <div id="deflection-results" class="results-container">
+                            <div class="empty-state">
+                                <i class="fas fa-shield-alt"></i>
+                                <p>Select strategy and evaluate mission</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Section -->
+        <section id="data" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-database"></i> Live Data Feeds</h2>
+                    <p>Real-time data from NASA and USGS</p>
+                </div>
+
+                <div class="data-grid">
+                    <div class="data-card">
+                        <h3><i class="fas fa-meteor"></i> NASA Near-Earth Objects</h3>
+                        <div class="data-info">
+                            <p>Data from NASA's Near-Earth Object Web Service</p>
+                            <button class="btn btn-primary" onclick="refreshAsteroidData()">
+                                <i class="fas fa-sync"></i> Refresh Data
+                            </button>
+                        </div>
+                        <div id="nasa-data-container" class="data-content"></div>
+                    </div>
+
+                    <div class="data-card">
+                        <h3><i class="fas fa-globe"></i> USGS Earthquake Data</h3>
+                        <div class="data-info">
+                            <p>Recent seismic activity from USGS</p>
+                            <button class="btn btn-primary" onclick="refreshEarthquakeData()">
+                                <i class="fas fa-sync"></i> Refresh Data
+                            </button>
+                        </div>
+                        <div id="usgs-data-container" class="data-content"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Asteroid Impact Simulator | Data from NASA & USGS</p>
+            <div class="footer-links">
+                <a href="https://api.nasa.gov/" target="_blank">NASA API</a>
+                <a href="https://earthquake.usgs.gov/" target="_blank">USGS</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
